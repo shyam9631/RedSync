@@ -84,12 +84,12 @@ def stats(_: User = Depends(admin_only), db: Session = Depends(get_db)):
 
 @router.get("/hospitals")
 def list_hospitals(
-    status: Optional[Literal["pending", "approved", "rejected"]] = "pending",
+    status: Optional[Literal["pending", "approved", "rejected", "all"]] = "pending",
     _: User = Depends(admin_only),
     db: Session = Depends(get_db),
 ):
     query = select(Hospital).order_by(Hospital.id.desc())
-    if status:
+    if status and status != "all":
         query = query.where(Hospital.status == status)
     return [_hospital_row(h) for h in db.scalars(query).all()]
 
@@ -121,14 +121,26 @@ def approve(hospital_id: int, _: User = Depends(admin_only), db: Session = Depen
 
 
 @router.post("/hospitals/{hospital_id}/reject")
-def reject(hospital_id: int, _: User = Depends(admin_only), db: Session = Depends(get_db)):
+def reject(
+    hospital_id: int,
+    body: Optional[sm.AdminRejectIn] = None,
+    _: User = Depends(admin_only),
+    db: Session = Depends(get_db),
+):
     hospital = db.get(Hospital, hospital_id)
     if hospital is None:
         raise HTTPException(404, "Hospital not found.")
     if hospital.status == "approved":
         raise HTTPException(409, "This hospital is already approved.")
-    hospital.status = "rejected"
-    db.commit()
+
+    if hospital.status != "rejected":
+        hospital.status = "rejected"
+        reason = (body.reason or "").strip() if body else ""
+        text = "Your hospital application was not approved."
+        if reason:
+            text += f" Reason: {reason}"
+        notify(db, hospital.user_id, "Application not approved", text, "info")
+        db.commit()
     return {"message": "Rejected."}
 
 

@@ -21,6 +21,9 @@ import HospitalDashboard from './pages/hospital/HospitalDashboard'
 import HospitalStock from './pages/hospital/HospitalStock'
 import HospitalCamps from './pages/hospital/HospitalCamps'
 import HospitalRequests from './pages/hospital/HospitalRequests'
+import AdminLayout from './components/layout/AdminLayout'
+import AdminLogin from './pages/auth/AdminLogin'
+import AdminApplications from './pages/admin/AdminApplications'
 
 export default function App() {
   return (
@@ -36,6 +39,16 @@ export default function App() {
         <Route path="/forgot-password" element={<HospitalForgotPassword />} />
         <Route path="/register/donor" element={<DonorRegister />} />
         <Route path="/register/hospital" element={<HospitalRegister />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+      </Route>
+
+      {/* Admin pages (not linked from the public site) */}
+      <Route element={<ProtectedRoute role="admin" />}>
+        <Route element={<AdminLayout />}>
+          <Route path="/admin" element={<AdminApplications />} />
+          <Route path="/admin/applications" element={<AdminApplications />} />
+          <Route path="/admin/*" element={<AdminApplications />} />
+        </Route>
       </Route>
 
       {/* Donor pages: donor dashboard navbar */}

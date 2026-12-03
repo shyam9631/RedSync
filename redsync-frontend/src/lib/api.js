@@ -2,7 +2,7 @@ import axios from 'axios'
 
 // Endpoints that never need a login token. (The old list also contained '/', which matched
 // EVERY url, so the token was never attached to any request.)
-const PUBLIC_ROUTE_PREFIXES = ['/public/', '/auth/', '/health']
+const PUBLIC_ROUTE_PREFIXES = ['/public/', '/auth/', '/health', '/admin/login']
 
 const isPublicEndpoint = (url = '') => {
   if (!url) return false
@@ -46,8 +46,10 @@ api.interceptors.response.use(
       clearSession()
       if (typeof window !== 'undefined') {
         const path = window.location.pathname
-        if (!path.startsWith('/login') && !path.startsWith('/register')) {
-          window.location.href = '/login'
+        const onAuthPage =
+          path.startsWith('/login') || path.startsWith('/register') || path === '/admin/login'
+        if (!onAuthPage) {
+          window.location.href = path.startsWith('/admin') ? '/admin/login' : '/login'
         }
       }
     }

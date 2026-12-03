@@ -5,7 +5,8 @@ export default function ProtectedRoute({ role }) {
   const { user } = useAuth() || {}
 
   if (!user) {
-    return <Navigate to={role === 'hospital' ? '/login/hospital' : '/login/donor'} replace />
+    const target = { hospital: '/login/hospital', admin: '/admin/login' }[role] || '/login/donor'
+    return <Navigate to={target} replace />
   }
   if (role && user.role !== role) {
     return <Navigate to="/login" replace />
